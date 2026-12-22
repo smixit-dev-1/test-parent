@@ -13,6 +13,24 @@
     --ground: #f3f6fa;
     --line: #c9d3e3;
     --muted: #4d5a78;
+    --surface: #fff;
+    --field: #8492ae;
+    --btn: #24408e;
+    --deep: #17264d;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --ink: #e8edf8;
+    --indigo: #9db4f2;
+    --madder: #e8786c;
+    --ground: #0f172b;
+    --line: #2c3a5c;
+    --muted: #aab6d0;
+    --surface: #17213b;
+    --field: #6f7fa3;
+    --btn: #3d5fc0;
+    --deep: #0a1020;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; }
   body { font: 17px/1.6 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--ground); min-height: 100vh; display: flex; flex-direction: column; }
@@ -25,10 +43,12 @@
   a { color: var(--indigo); }
   :focus-visible { outline: 3px solid var(--madder); outline-offset: 3px; }
 
-  header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; }
   header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding-top: 10px; padding-bottom: 10px; }
   .brand { font: 700 1.2rem Rockwell, "Roboto Slab", Georgia, serif; color: var(--ink); text-decoration: none; }
-  nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 22px; margin-left: auto; }
+  .theme { font: inherit; font-size: .95rem; color: var(--ink); background: none; border: 1px solid var(--field); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+  .theme:hover { border-color: var(--ink); }
   nav a { color: var(--muted); text-decoration: none; padding: 8px 0; border-bottom: 3px solid transparent; }
   nav a:hover { color: var(--ink); }
   nav a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--madder); }
@@ -37,8 +57,8 @@
   .page { padding: 60px 0 76px; }
   .page[hidden] { display: none; }
   .lead { color: var(--muted); font-size: 1.15rem; margin: 20px 0 28px; }
-  .btn { display: inline-block; background: var(--indigo); color: #fff; border: 0; border-radius: 4px; padding: 12px 24px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
-  .btn:hover { background: var(--ink); }
+  .btn { display: inline-block; background: var(--btn); color: #fff; border: 0; border-radius: 4px; padding: 12px 24px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--deep); }
 
   .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
   .hero .cloth { height: 380px; }
@@ -58,16 +78,24 @@
   dd { margin: 0; color: var(--muted); }
   form { display: grid; gap: 16px; }
   label { display: grid; gap: 6px; font-weight: 600; }
-  input, textarea { width: 100%; font: inherit; color: inherit; padding: 10px 12px; border: 1px solid #8492ae; border-radius: 4px; background: #fff; }
+  input, textarea { width: 100%; font: inherit; color: inherit; padding: 10px 12px; border: 1px solid var(--field); border-radius: 4px; background: var(--surface); }
   form .btn { justify-self: start; }
 
-  footer { background: var(--ink); color: #dbe3f3; padding: 22px 0; font-size: .95rem; }
+  footer { background: var(--deep); color: #dbe3f3; padding: 22px 0; font-size: .95rem; }
   @media (max-width: 760px) {
+    nav { order: 1; width: 100%; margin-left: 0; }
     .page { padding: 40px 0 52px; }
     .hero, .contact { grid-template-columns: 1fr; gap: 32px; }
     .hero .cloth { height: 220px; }
   }
 </style>
+<script>
+  // Runs before the page is drawn, so dark mode doesn't flash white.
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('theme'); } catch {}
+  document.documentElement.dataset.theme =
+    savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
 </head>
 <body>
 <header>
@@ -79,6 +107,7 @@
       <a href="#about">About Us</a>
       <a href="#contact">Contact Us</a>
     </nav>
+    <button class="theme" id="theme" type="button">Dark mode</button>
   </div>
 </header>
 
@@ -163,6 +192,18 @@
     const body = encodeURIComponent(data.get('message') + '\n\n' + data.get('name') + '\n' + data.get('email'));
     location.href = document.getElementById('email').href + '?subject=' + subject + '&body=' + body;
   });
+
+  const root = document.documentElement;
+  const themeButton = document.getElementById('theme');
+  function labelThemeButton() {
+    themeButton.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+  }
+  themeButton.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    labelThemeButton();
+  });
+  labelThemeButton();
 
   document.getElementById('year').textContent = new Date().getFullYear();
 </script>
